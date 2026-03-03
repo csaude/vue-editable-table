@@ -1,33 +1,21 @@
+<!-- src/components/shared/EditableTable.vue -->
 <script setup>
 import { ref, watch, computed } from 'vue'
 import { useEditableTable } from '../composables/useEditableTable'
-import {
-  QCard,
-  QCardSection,
-  QBanner,
-  QInput,
-  QIcon,
-  QBtn,
-  QTable,
-  QTd,
-  QSelect,
-  QToggle,
-  QTooltip
-} from 'quasar'
-
+import { QCard, QCardSection, QBanner, QInput, QIcon, QBtn, QTable, QTd, QSelect, QToggle, QTooltip } from 'quasar'
 
 const props = defineProps({
   title: String,
-  modelValue: Array,
-  columns: Array,
-  programOptions: Array,
-  serviceOptions: Array,
-  programActivityOptions: Array,
-  provinceOptions: Array,
-  districtOptions: Array,
+  modelValue: { type: Array, default: () => [] },
+  columns: { type: Array, default: () => [] },
+
+  // ✅ ÚNICO ponto de entrada para options dos selects
+  // Ex: { provinceOptions: [...], districtOptions: [...], partnerOptions: [...] }
+  selectOptions: { type: Object, default: () => ({}) },
+
   loading: Boolean,
   pagination: Object,
-  rowsPerPageOptions: Array,
+  rowsPerPageOptions: { type: Array, default: () => [10, 20, 50, 100] },
   confirmError: Function,
   confirmDelete: Function,
   useExternalAdd: Boolean,
@@ -38,13 +26,8 @@ const props = defineProps({
   hideSearchInput: { type: Boolean, default: false },
   hideSearchButton: { type: Boolean, default: false },
   hideAddButton: { type: Boolean, default: false },
-  extraActions: {
-    type: Array,
-    default: () => []
-  }
+  extraActions: { type: Array, default: () => [] }
 })
-
-const searchParams = ref('')
 
 const emit = defineEmits([
   'update:modelValue',
@@ -56,8 +39,12 @@ const emit = defineEmits([
   'add',
   'edit',
   'extra-action',
-  'custom-action'
+  'custom-action',
+  'validation-error',
+  'editing-change'
 ])
+
+const searchParams = ref('')
 
 const paginationLocal = ref({
   sortBy: props.pagination?.sortBy ?? 'id',
@@ -67,29 +54,25 @@ const paginationLocal = ref({
   rowsNumber: props.pagination?.rowsNumber ?? 0
 })
 
-const getVisibleActions = computed(() => {
-  return (row) => {
-    return props.extraActions.filter(action => {
-      return typeof action.visible === 'function'
-        ? action.visible(row)
-        : action.visible !== false
-    })
+watch(
+  () => props.pagination,
+  (val) => {
+    paginationLocal.value = {
+      sortBy: val?.sortBy ?? 'id',
+      descending: val?.descending ?? false,
+      page: val?.page ?? 1,
+      rowsPerPage: val?.rowsPerPage ?? 10,
+      rowsNumber: val?.rowsNumber ?? 0
+    }
   }
-})
+)
 
-watch(() => props.pagination, (val) => {
-  paginationLocal.value = {
-    sortBy: val?.sortBy ?? 'id',
-    descending: val?.descending ?? false,
-    page: val?.page ?? 1,
-    rowsPerPage: val?.rowsPerPage ?? 10,
-    rowsNumber: val?.rowsNumber ?? 0
+watch(
+  () => props.pagination?.rowsNumber,
+  (rowsNumber) => {
+    paginationLocal.value.rowsNumber = rowsNumber ?? 0
   }
-})
-
-watch(() => props.pagination?.rowsNumber, (rowsNumber) => {
-  paginationLocal.value.rowsNumber = rowsNumber ?? 0
-})
+)
 
 const {
   rows,
@@ -105,12 +88,86 @@ const {
   visibleColumns
 } = useEditableTable(props, emit)
 
-const onRequest = (props) => {
+const evalFlag = (flag, row) =>
+  typeof flag === 'function' ? !!flag({ row, props }) : !!flag
+
+const isEditableCol = (col, row) =>
+  (col.editable === undefined ? true : evalFlag(col.editable, row)) &&
+  !evalFlag(col.hideInEdit, row) &&
+  !!col.editType
+
+const isDisabledCol = (col, row) => evalFlag(col?.disabled, row)
+const isReadonlyCol = (col, row) => evalFlag(col?.readonly, row)
+
+const getVisibleActions = computed(() => {
+  return (row) =>
+    (props.extraActions || []).filter((action) =>
+      typeof action.visible === 'function' ? action.visible(row) : action.visible !== false
+    )
+})
+
+const onRequest = (req) => {
   paginationLocal.value = {
-    ...props.pagination,
+    ...req.pagination,
     rowsNumber: paginationLocal.value.rowsNumber
   }
-  emit('request', props)
+  emit('request', req)
+}
+
+const getEditProps = (col, row) => {
+  if (col.editType === 'select') {
+    let options = []
+
+    if (Array.isArray(col.editOptions)) options = col.editOptions
+    if (!options.length && typeof col.editOptions === 'function') {
+      const out = col.editOptions({ row, props })
+      if (Array.isArray(out)) options = out
+    }
+
+    // ✅ pega do props.selectOptions usando a key da coluna
+    if (!options.length && col.editOptionsKey) {
+      options = props.selectOptions?.[col.editOptionsKey] || []
+    }
+
+    // ✅ filtro dependente
+    if (col.dependsOn && col.matchField) {
+      const parentValue = row[col.dependsOn]
+      options = options.filter((opt) => opt[col.matchField] === parentValue)
+    }
+
+    return {
+      options,
+      optionValue: col.optionValueKey || 'value',
+      optionLabel: col.optionLabelKey || 'label',
+      emitValue: true,
+      mapOptions: true,
+      dense: true,
+      outlined: true,
+      placeholder: col.placeholder || 'Selecionar',
+      disable: isDisabledCol(col, row),
+      readonly: isReadonlyCol(col, row),
+      multiple: !!col.multiple,
+      useChips: !!col.multiple
+    }
+  }
+
+  if (col.editType === 'toggle') {
+    return {
+      dense: true,
+      keepColor: true,
+      color: 'primary',
+      disable: isDisabledCol(col, row),
+      readonly: isReadonlyCol(col, row)
+    }
+  }
+
+  return {
+    dense: true,
+    outlined: true,
+    placeholder: col.placeholder || col.label,
+    disable: isDisabledCol(col, row),
+    readonly: isReadonlyCol(col, row)
+  }
 }
 </script>
 
@@ -119,12 +176,13 @@ const onRequest = (props) => {
     <q-card-section class="text-h6 q-pa-none">
       <q-banner dense inline-actions class="text-primary bg-grey-3">
         <span class="text-subtitle2 text-primary">{{ props.title }}</span>
+
         <template #action>
           <q-input
             outlined
             label="Pesquisar por Nome, descrição, Código"
             dense
-            style="width: 300px;"
+            style="width: 300px"
             color="white"
             v-model="searchParams"
             @keyup.enter="search(searchParams)"
@@ -143,7 +201,7 @@ const onRequest = (props) => {
 
           <q-btn
             outline
-            style="color: goldenrod;"
+            style="color: goldenrod"
             dense
             icon="search"
             @click="search(searchParams)"
@@ -156,7 +214,7 @@ const onRequest = (props) => {
 
           <q-btn
             outline
-            style="color: goldenrod;"
+            style="color: goldenrod"
             dense
             icon="add"
             class="q-ml-sm"
@@ -168,7 +226,6 @@ const onRequest = (props) => {
           </q-btn>
 
           <slot name="action-buttons" />
-
         </template>
       </q-banner>
     </q-card-section>
@@ -186,100 +243,32 @@ const onRequest = (props) => {
         :pagination-label="(first, last, total) => `${first}-${last} de ${total} registros`"
         @request="onRequest"
       >
-        <template
-          v-for="col in visibleColumns"
-          :key="col.name"
-          #[`body-cell-${col.name}`]="{ row }"
-        >
-          <q-td :style="col.style">
-            <template v-if="col.field === 'lifeCycleStatus'">
-              <q-toggle
-                v-if="isEditing(row)"
-                :model-value="row.lifeCycleStatus === 'ACTIVE'"
-                @update:model-value="val => row.lifeCycleStatus = val ? 'ACTIVE' : 'INACTIVE'"
-                color="primary"
-                dense
-                keep-color
-              />
-              <q-icon
-                v-else
-                :name="row.lifeCycleStatus === 'ACTIVE' ? 'check_circle' : 'cancel'"
-                :color="row.lifeCycleStatus === 'ACTIVE' ? 'green' : 'red'"
-              />
-            </template>
-
-            <template v-else-if="col.field === 'programId'">
-              <template v-if="isEditing(row)">
+        <template v-for="col in visibleColumns" :key="col.name" #[`body-cell-${col.name}`]="{ row }">
+          <q-td :style="col.style" class="q-pa-xs">
+            <template v-if="isEditing(row) && isEditableCol(col, row)">
+              <div style="width: 100%">
                 <q-select
-                  v-model="row.programId"
-                  :options="props.programOptions"
-                  option-value="value"
-                  option-label="label"
-                  emit-value
-                  map-options
-                  outlined
-                  dense
-                  placeholder="Selecionar programa"
+                  v-if="col.editType === 'select'"
+                  v-model="row[col.editValueField || col.field]"
+                  v-bind="getEditProps(col, row)"
+                  class="full-width"
                 />
-              </template>
-              <template v-else>
-                {{ row.program?.name || row.programActivity?.program.name || '—' }}
-              </template>
-            </template>
-
-            <template v-else-if="col.field === 'provinceId'">
-              <template v-if="isEditing(row)">
-                <q-select
-                  v-model="row.provinceId"
-                  :options="props.provinceOptions"
-                  option-value="value"
-                  option-label="label"
-                  emit-value
-                  map-options
-                  outlined
-                  dense
-                  placeholder="Selecionar província"
-                  @update:model-value="() => row.districtId = null"
+                <q-toggle
+                  v-else-if="col.editType === 'toggle'"
+                  v-model="row[col.editValueField || col.field]"
+                  v-bind="getEditProps(col, row)"
                 />
-              </template>
-              <template v-else>
-                {{ row.district?.province?.designation || '—' }}
-              </template>
-            </template>
-
-
-            <template v-else-if="col.field === 'districtId'">
-              <template v-if="isEditing(row)">
-                <q-select
-                  v-model="row.districtId"
-                  :options="props.districtOptions.filter(d => d.provinceId === row.provinceId)"
-                  option-value="value"
-                  option-label="label"
-                  emit-value
-                  map-options
-                  outlined
-                  dense
-                  placeholder="Selecionar distrito"
+                <q-input
+                  v-else
+                  v-model="row[col.editValueField || col.field]"
+                  v-bind="getEditProps(col, row)"
+                  class="full-width"
                 />
-              </template>
-              <template v-else>
-                {{ row.district?.description || '—' }}
-              </template>
+              </div>
             </template>
-
 
             <template v-else>
-              <template v-if="isEditing(row)">
-                <q-input
-                  v-model="row[col.field]"
-                  dense
-                  outlined
-                  :placeholder="col.label"
-                />
-              </template>
-              <template v-else>
-                {{ row[col.field] }}
-              </template>
+              {{ typeof col.field === 'function' ? col.field(row) : row[col.field] ?? '—' }}
             </template>
           </q-td>
         </template>
@@ -290,43 +279,50 @@ const onRequest = (props) => {
               <q-btn dense flat icon="check" color="green" @click="saveRow(row)" />
               <q-btn dense flat icon="close" color="orange" @click="cancelEdit(row)" />
             </div>
+
             <div v-else class="q-gutter-sm">
-              <!-- Botões padrão -->
-             <q-btn
+              <q-btn
                 v-if="!props.hideToggleStatus"
-                dense flat
+                dense
+                flat
                 :icon="row.lifeCycleStatus === 'ACTIVE' ? 'toggle_on' : 'toggle_off'"
                 :color="row.lifeCycleStatus === 'ACTIVE' ? 'green' : 'grey'"
                 @click="toggleStatus(row)"
                 :disable="isEditingAnyRow"
               />
+
               <q-btn
                 v-if="!props.hideEdit"
-                dense flat icon="edit" color="primary"
+                dense
+                flat
+                icon="edit"
+                color="primary"
                 @click="props.useExternalEdit ? emit('edit', row) : editRow(row)"
               />
+
               <q-btn
                 v-if="!props.hideDelete"
-                dense flat icon="delete" color="red"
+                dense
+                flat
+                icon="delete"
+                color="red"
                 @click="deleteRow(row)"
               />
 
-              <!-- Botões extras -->
               <q-btn
                 v-for="(action, index) in getVisibleActions(row)"
                 :key="index"
-                dense flat
+                dense
+                flat
                 :icon="action.icon"
                 :color="action.color || 'primary'"
                 @click="emit(action.emit || 'extra-action', row)"
               >
                 <q-tooltip class="bg-primary">{{ action.tooltip }}</q-tooltip>
               </q-btn>
-
             </div>
           </q-td>
         </template>
-
       </q-table>
     </q-card-section>
   </q-card>

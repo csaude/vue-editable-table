@@ -1,123 +1,169 @@
-import { ref as q, watch as K, watchEffect as le, onBeforeUnmount as ae, computed as G, createBlock as g, openBlock as s, unref as t, withCtx as c, createVNode as V, createElementVNode as ne, toDisplayString as B, createCommentVNode as T, renderSlot as ie, withKeys as oe, createTextVNode as _, createSlots as de, createElementBlock as v, Fragment as E, renderList as Y, normalizeStyle as se } from "vue";
-import { Loading as z, QSpinnerRings as re, QCard as ue, QCardSection as Z, QBanner as ce, QInput as w, QIcon as ee, QBtn as A, QTooltip as j, QTable as me, QTd as te, QToggle as fe, QSelect as L } from "quasar";
-function ge(o, y) {
-  const l = q([...o.modelValue]);
-  K(() => o.modelValue, (e) => {
-    l.value = [...e];
+import { Loading as M, QSpinnerRings as ue, QCard as ne, QCardSection as H, QBanner as ae, QInput as J, QIcon as ie, QBtn as V, QTooltip as I, QTable as se, QTd as X, QSelect as le, QToggle as de, Quasar as oe } from "quasar";
+import { ref as K, watch as P, watchEffect as re, onBeforeUnmount as fe, computed as Y, createBlock as k, openBlock as g, unref as s, withCtx as p, createVNode as O, createElementVNode as ce, toDisplayString as $, createCommentVNode as _, renderSlot as ge, withKeys as me, createTextVNode as Q, createSlots as ye, createElementBlock as R, Fragment as ee, renderList as te, normalizeStyle as pe, mergeProps as G } from "vue";
+function he(d, b) {
+  const l = K([...d.modelValue ?? []]), C = /* @__PURE__ */ new Map();
+  P(() => d.modelValue, (t) => {
+    l.value = [...t ?? []];
   });
-  let b = !1;
-  le(() => {
-    o.loading ? b || (b = !0, setTimeout(() => {
-      z.show({ spinner: re });
-    }, 0)) : b && (b = !1, z.hide());
-  }), ae(() => {
-    z.hide();
-  });
-  const u = q(/* @__PURE__ */ new Set()), h = (e) => u.value.has(e), N = G(() => u.value.size > 0), O = () => {
-    var p;
-    if (o.useExternalAdd) {
-      y("add");
+  let E = !1;
+  re(() => {
+    d.loading ? E || (E = !0, setTimeout(() => {
+      M.show({ spinner: ue });
+    }, 0)) : E && (E = !1, M.hide());
+  }), fe(() => M.hide());
+  const m = K(/* @__PURE__ */ new Set()), q = (t) => m.value.has(t), A = Y(() => m.value.size > 0), S = Y(
+    () => (d.columns ?? []).filter((t) => t && t.name !== "actions")
+  ), T = (t, u) => typeof t == "function" ? !!t({ row: u, props: d }) : !!t, F = (t, u) => !!(t != null && t.editType) && (t.editable === void 0 ? !0 : T(t.editable, u)) && !T(t.hideInEdit, u), U = (t, u) => T(t == null ? void 0 : t.disabled, u), D = (t, u) => T(t == null ? void 0 : t.readonly, u), j = (t, u) => T(t == null ? void 0 : t.required, u), v = (t) => t.editValueField || (typeof t.field == "string" ? t.field : t.name), L = () => {
+    var u;
+    if (d.useExternalAdd) {
+      b("add");
       return;
     }
-    if (N.value) {
-      (p = o.confirmError) == null || p.call(o, "Termine a edição atual antes de criar um novo registo.");
+    if (A.value) {
+      (u = d.confirmError) == null || u.call(d, "Termine a edição atual antes de criar um novo registo.");
       return;
     }
-    const e = {
-      _isNew: !0,
-      lifeCycleStatus: "ACTIVE"
-    };
-    o.columns.forEach((m) => {
-      m.field !== "actions" && m.field !== "lifeCycleStatus" && (e[m.field] = "");
-    }), l.value.push(e), u.value.add(e), y("update:modelValue", [...l.value]);
-  }, S = (e) => {
-    var p, m, C, n, f, I;
-    if (o.useExternalEdit) {
-      y("edit", e);
+    const t = { _isNew: !0, lifeCycleStatus: "ACTIVE" };
+    for (const f of S.value) {
+      if (!F(f, t)) continue;
+      const h = v(f);
+      h && (t[h] = f.editType === "toggle" ? !1 : null);
+    }
+    l.value.unshift(t), m.value.add(t);
+  }, z = (t) => {
+    var h;
+    if (d.useExternalEdit) {
+      b("edit", t);
       return;
     }
-    if (N.value) {
-      (p = o.confirmError) == null || p.call(o, "Termine a edição atual antes de editar outro registo.");
+    if (A.value) {
+      (h = d.confirmError) == null || h.call(d, "Termine a edição atual antes de editar outro registo.");
       return;
     }
-    e._backup = { ...e }, e.programId = ((m = e.program) == null ? void 0 : m.id) ?? null, e.serviceId = ((C = e.service) == null ? void 0 : C.id) ?? null, e.provinceId = ((f = (n = e.district) == null ? void 0 : n.province) == null ? void 0 : f.id) ?? null, e.districtId = ((I = e.district) == null ? void 0 : I.id) ?? null, u.value.add(e);
-  }, x = (e) => {
-    e._isNew ? (l.value = l.value.filter((p) => p !== e), u.value.delete(e), y("update:modelValue", [...l.value])) : (e._backup && (Object.assign(e, e._backup), delete e._backup), delete e.programId, u.value.delete(e));
-  }, U = async (e) => {
-    var C;
-    const m = $.value.map((n) => n.field).filter((n) => n !== "lifeCycleStatus" && n !== "actions").find((n) => {
-      const f = e[n];
-      return f == null || f === "";
+    t._backup = { ...t }, m.value.add(t);
+    const u = Array.from(new Set(
+      (d.columns || []).flatMap((r) => {
+        const c = [];
+        return r.dependsOn && c.push(r.dependsOn), Array.isArray(r.resetOnChangeOf) ? c.push(...r.resetOnChangeOf) : r.resetOnChangeOf && c.push(r.resetOnChangeOf), c;
+      }).filter(Boolean)
+    )), f = P(
+      () => u.map((r) => t[r]),
+      (r, c) => {
+        const o = new Set(
+          u.filter((e, a) => (r == null ? void 0 : r[a]) !== (c == null ? void 0 : c[a]))
+        );
+        (d.columns || []).forEach((e) => {
+          if (e.dependsOn && e.matchField && o.has(e.dependsOn)) {
+            const a = v(e);
+            a && (t[a] = null);
+          }
+        }), (d.columns || []).forEach((e) => {
+          if ((Array.isArray(e.resetOnChangeOf) ? e.resetOnChangeOf : e.resetOnChangeOf ? [e.resetOnChangeOf] : []).some((n) => o.has(n)))
+            if (typeof e.onReset == "function")
+              e.onReset({ row: t, col: e, changedFields: Array.from(o) });
+            else {
+              const n = v(e);
+              n && (t[n] = null);
+            }
+        });
+      },
+      { deep: !1 }
+    );
+    C.set(t, f);
+  }, B = (t) => {
+    t._isNew ? l.value = l.value.filter((f) => f !== t) : t._backup && (Object.assign(t, t._backup), delete t._backup);
+    const u = C.get(t);
+    u && u(), C.delete(t), m.value.delete(t), b("update:modelValue", [...l.value]);
+  }, W = async (t) => {
+    var h, r, c;
+    const u = (d.columns || []).find((o) => {
+      if (!o || o.name === "actions" || !F(o, t) || !j(o, t) || U(o, t) || D(o, t)) return !1;
+      const e = v(o), a = e ? t[e] : void 0;
+      return a == null || a === "";
     });
-    if (m) {
-      const n = o.columns.find((I) => I.field === m), f = (n == null ? void 0 : n.label) || m;
-      (C = o.confirmError) == null || C.call(o, `O campo "${f}" é obrigatório.`);
+    if (u) {
+      const o = u.label || u.name;
+      (h = d.confirmError) == null || h.call(d, `O campo "${o}" é obrigatório.`);
       return;
     }
+    const f = (d.columns || []).filter((o) => o.uniqueKey);
+    if (f.length > 0) {
+      const o = (i) => f.map((y) => i[v(y)] ?? "").join("|"), e = o(t);
+      if (l.value.filter((i) => o(i) === e).length - 1 > 0) {
+        b("validation-error", {
+          kind: "unique",
+          fields: f.map((i) => v(i)),
+          labels: f.map((i) => i.label || i.name),
+          values: f.map((i) => t[v(i)]),
+          row: t
+        });
+        return;
+      }
+    }
     try {
-      const n = await new Promise((f, I) => {
-        y("save", e, { resolve: f, reject: I });
+      const o = await new Promise((e, a) => {
+        b("save", t, { resolve: e, reject: a });
       });
-      n != null && n.program && (e.program = n.program), n != null && n.service && (e.service = n.service), delete e.programId, delete e.serviceId, delete e._backup, u.value.delete(e), y("update:modelValue", [...l.value]);
-    } catch (n) {
-      console.error("Erro ao salvar a linha:", n);
+      Object.assign(t, o), delete t._backup, delete t._isNew, (r = C.get(t)) == null || r(), C.delete(t), m.value.delete(t), b("update:modelValue", [...l.value]);
+    } catch (o) {
+      const e = o && o.message ? o.message : "Erro ao salvar a linha.";
+      (c = d.confirmError) == null || c.call(d, e), console.error("Erro ao salvar a linha:", o);
     }
-  }, Q = async (e) => {
-    var p, m;
-    if (u.value.size > 0 && !h(e)) {
-      (p = o.confirmError) == null || p.call(o, "Termine a edição atual antes de apagar outro registo.");
+  }, x = async (t) => {
+    var u, f;
+    if (m.value.size > 0 && !q(t)) {
+      (u = d.confirmError) == null || u.call(d, "Termine a edição atual antes de apagar outro registo.");
       return;
     }
     try {
-      if (!await ((m = o.confirmDelete) == null ? void 0 : m.call(
-        o,
+      if (!await ((f = d.confirmDelete) == null ? void 0 : f.call(
+        d,
         "Deseja realmente apagar este registo? Esta ação não poderá ser desfeita."
       ))) return;
-      await new Promise((n, f) => {
-        y("delete", e, { resolve: n, reject: f });
-      }), l.value = l.value.filter((n) => n !== e), u.value.delete(e), y("update:modelValue", [...l.value]);
-    } catch (C) {
-      console.error("Erro ao apagar a linha:", C);
+      await new Promise((c, o) => {
+        b("delete", t, { resolve: c, reject: o });
+      });
+      const r = C.get(t);
+      r && r(), C.delete(t), l.value = l.value.filter((c) => c !== t), m.value.delete(t), b("update:modelValue", [...l.value]);
+    } catch (h) {
+      console.error("Erro ao apagar a linha:", h);
     }
-  }, R = (e) => {
-    y("search", e.trim());
-  }, D = (e) => {
-    y("toggle-status", e);
-  }, $ = G(
-    () => o.columns.filter((e) => e.name !== "actions")
-  );
-  return {
+  };
+  return P(A, (t) => {
+    b("editing-change", !!t);
+  }, { immediate: !0 }), {
     rows: l,
-    editingRows: u,
-    isEditing: h,
-    isEditingAnyRow: N,
-    addRow: O,
-    editRow: S,
-    cancelEdit: x,
-    saveRow: U,
-    deleteRow: Q,
-    search: R,
-    toggleStatus: D,
-    visibleColumns: $
+    editingRows: m,
+    isEditing: q,
+    isEditingAnyRow: A,
+    addRow: L,
+    editRow: z,
+    cancelEdit: B,
+    saveRow: W,
+    deleteRow: x,
+    search: (t) => b("search", (t || "").trim()),
+    toggleStatus: (t) => b("toggle-status", t),
+    visibleColumns: S
   };
 }
-const pe = { class: "text-subtitle2 text-primary" }, ye = { key: 0 }, ve = {
+const be = { class: "text-subtitle2 text-primary" }, Ce = {
+  key: 0,
+  style: { width: "100%" }
+}, ke = { key: 0 }, Ee = {
   key: 1,
   class: "q-gutter-sm"
-}, be = {
+}, ve = {
   __name: "EditableTable",
   props: {
     title: String,
-    modelValue: Array,
-    columns: Array,
-    programOptions: Array,
-    serviceOptions: Array,
-    programActivityOptions: Array,
-    provinceOptions: Array,
-    districtOptions: Array,
+    modelValue: { type: Array, default: () => [] },
+    columns: { type: Array, default: () => [] },
+    // ✅ ÚNICO ponto de entrada para options dos selects
+    // Ex: { provinceOptions: [...], districtOptions: [...], partnerOptions: [...] }
+    selectOptions: { type: Object, default: () => ({}) },
     loading: Boolean,
     pagination: Object,
-    rowsPerPageOptions: Array,
+    rowsPerPageOptions: { type: Array, default: () => [10, 20, 50, 100] },
     confirmError: Function,
     confirmDelete: Function,
     useExternalAdd: Boolean,
@@ -128,10 +174,7 @@ const pe = { class: "text-subtitle2 text-primary" }, ye = { key: 0 }, ve = {
     hideSearchInput: { type: Boolean, default: !1 },
     hideSearchButton: { type: Boolean, default: !1 },
     hideAddButton: { type: Boolean, default: !1 },
-    extraActions: {
-      type: Array,
-      default: () => []
-    }
+    extraActions: { type: Array, default: () => [] }
   },
   emits: [
     "update:modelValue",
@@ -143,101 +186,151 @@ const pe = { class: "text-subtitle2 text-primary" }, ye = { key: 0 }, ve = {
     "add",
     "edit",
     "extra-action",
-    "custom-action"
+    "custom-action",
+    "validation-error",
+    "editing-change"
   ],
-  setup(o, { emit: y }) {
-    var n, f, I, H, J;
-    const l = o, b = q(""), u = y, h = q({
-      sortBy: ((n = l.pagination) == null ? void 0 : n.sortBy) ?? "id",
-      descending: ((f = l.pagination) == null ? void 0 : f.descending) ?? !1,
-      page: ((I = l.pagination) == null ? void 0 : I.page) ?? 1,
-      rowsPerPage: ((H = l.pagination) == null ? void 0 : H.rowsPerPage) ?? 10,
-      rowsNumber: ((J = l.pagination) == null ? void 0 : J.rowsNumber) ?? 0
-    }), N = G(() => (d) => l.extraActions.filter((r) => typeof r.visible == "function" ? r.visible(d) : r.visible !== !1));
-    K(() => l.pagination, (d) => {
-      h.value = {
-        sortBy: (d == null ? void 0 : d.sortBy) ?? "id",
-        descending: (d == null ? void 0 : d.descending) ?? !1,
-        page: (d == null ? void 0 : d.page) ?? 1,
-        rowsPerPage: (d == null ? void 0 : d.rowsPerPage) ?? 10,
-        rowsNumber: (d == null ? void 0 : d.rowsNumber) ?? 0
-      };
-    }), K(() => {
-      var d;
-      return (d = l.pagination) == null ? void 0 : d.rowsNumber;
-    }, (d) => {
-      h.value.rowsNumber = d ?? 0;
+  setup(d, { emit: b }) {
+    var f, h, r, c, o;
+    const l = d, C = b, E = K(""), m = K({
+      sortBy: ((f = l.pagination) == null ? void 0 : f.sortBy) ?? "id",
+      descending: ((h = l.pagination) == null ? void 0 : h.descending) ?? !1,
+      page: ((r = l.pagination) == null ? void 0 : r.page) ?? 1,
+      rowsPerPage: ((c = l.pagination) == null ? void 0 : c.rowsPerPage) ?? 10,
+      rowsNumber: ((o = l.pagination) == null ? void 0 : o.rowsNumber) ?? 0
     });
+    P(
+      () => l.pagination,
+      (e) => {
+        m.value = {
+          sortBy: (e == null ? void 0 : e.sortBy) ?? "id",
+          descending: (e == null ? void 0 : e.descending) ?? !1,
+          page: (e == null ? void 0 : e.page) ?? 1,
+          rowsPerPage: (e == null ? void 0 : e.rowsPerPage) ?? 10,
+          rowsNumber: (e == null ? void 0 : e.rowsNumber) ?? 0
+        };
+      }
+    ), P(
+      () => {
+        var e;
+        return (e = l.pagination) == null ? void 0 : e.rowsNumber;
+      },
+      (e) => {
+        m.value.rowsNumber = e ?? 0;
+      }
+    );
     const {
-      rows: O,
-      isEditing: S,
-      isEditingAnyRow: x,
-      addRow: U,
-      editRow: Q,
-      cancelEdit: R,
+      rows: q,
+      isEditing: A,
+      isEditingAnyRow: S,
+      addRow: T,
+      editRow: F,
+      cancelEdit: U,
       saveRow: D,
-      deleteRow: $,
-      search: e,
-      toggleStatus: p,
-      visibleColumns: m
-    } = ge(l, u), C = (d) => {
-      h.value = {
-        ...d.pagination,
-        rowsNumber: h.value.rowsNumber
-      }, u("request", d);
+      deleteRow: j,
+      search: v,
+      toggleStatus: L,
+      visibleColumns: z
+    } = he(l, C), B = (e, a) => typeof e == "function" ? !!e({ row: a, props: l }) : !!e, W = (e, a) => (e.editable === void 0 ? !0 : B(e.editable, a)) && !B(e.hideInEdit, a) && !!e.editType, x = (e, a) => B(e == null ? void 0 : e.disabled, a), N = (e, a) => B(e == null ? void 0 : e.readonly, a), Z = Y(() => (e) => (l.extraActions || []).filter(
+      (a) => typeof a.visible == "function" ? a.visible(e) : a.visible !== !1
+    )), t = (e) => {
+      m.value = {
+        ...e.pagination,
+        rowsNumber: m.value.rowsNumber
+      }, C("request", e);
+    }, u = (e, a) => {
+      var n;
+      if (e.editType === "select") {
+        let i = [];
+        if (Array.isArray(e.editOptions) && (i = e.editOptions), !i.length && typeof e.editOptions == "function") {
+          const y = e.editOptions({ row: a, props: l });
+          Array.isArray(y) && (i = y);
+        }
+        if (!i.length && e.editOptionsKey && (i = ((n = l.selectOptions) == null ? void 0 : n[e.editOptionsKey]) || []), e.dependsOn && e.matchField) {
+          const y = a[e.dependsOn];
+          i = i.filter((w) => w[e.matchField] === y);
+        }
+        return {
+          options: i,
+          optionValue: e.optionValueKey || "value",
+          optionLabel: e.optionLabelKey || "label",
+          emitValue: !0,
+          mapOptions: !0,
+          dense: !0,
+          outlined: !0,
+          placeholder: e.placeholder || "Selecionar",
+          disable: x(e, a),
+          readonly: N(e, a),
+          multiple: !!e.multiple,
+          useChips: !!e.multiple
+        };
+      }
+      return e.editType === "toggle" ? {
+        dense: !0,
+        keepColor: !0,
+        color: "primary",
+        disable: x(e, a),
+        readonly: N(e, a)
+      } : {
+        dense: !0,
+        outlined: !0,
+        placeholder: e.placeholder || e.label,
+        disable: x(e, a),
+        readonly: N(e, a)
+      };
     };
-    return (d, r) => (s(), g(t(ue), {
+    return (e, a) => (g(), k(s(ne), {
       class: "q-pa-none",
       flat: "",
       bordered: ""
     }, {
-      default: c(() => [
-        V(t(Z), { class: "text-h6 q-pa-none" }, {
-          default: c(() => [
-            V(t(ce), {
+      default: p(() => [
+        O(s(H), { class: "text-h6 q-pa-none" }, {
+          default: p(() => [
+            O(s(ae), {
               dense: "",
               "inline-actions": "",
               class: "text-primary bg-grey-3"
             }, {
-              action: c(() => [
-                l.hideSearchInput ? T("", !0) : (s(), g(t(w), {
+              action: p(() => [
+                l.hideSearchInput ? _("", !0) : (g(), k(s(J), {
                   key: 0,
                   outlined: "",
                   label: "Pesquisar por Nome, descrição, Código",
                   dense: "",
                   style: { width: "300px" },
                   color: "white",
-                  modelValue: b.value,
-                  "onUpdate:modelValue": r[1] || (r[1] = (i) => b.value = i),
-                  onKeyup: r[2] || (r[2] = oe((i) => t(e)(b.value), ["enter"])),
-                  disable: t(x)
+                  modelValue: E.value,
+                  "onUpdate:modelValue": a[1] || (a[1] = (n) => E.value = n),
+                  onKeyup: a[2] || (a[2] = me((n) => s(v)(E.value), ["enter"])),
+                  disable: s(S)
                 }, {
-                  append: c(() => [
-                    b.value ? (s(), g(t(ee), {
+                  append: p(() => [
+                    E.value ? (g(), k(s(ie), {
                       key: 0,
                       name: "close",
-                      onClick: r[0] || (r[0] = () => {
-                        b.value = "", t(e)("");
+                      onClick: a[0] || (a[0] = () => {
+                        E.value = "", s(v)("");
                       }),
                       class: "cursor-pointer"
-                    })) : T("", !0)
+                    })) : _("", !0)
                   ]),
                   _: 1
                 }, 8, ["modelValue", "disable"])),
-                l.hideSearchButton ? T("", !0) : (s(), g(t(A), {
+                l.hideSearchButton ? _("", !0) : (g(), k(s(V), {
                   key: 1,
                   outline: "",
                   style: { color: "goldenrod" },
                   dense: "",
                   icon: "search",
-                  onClick: r[3] || (r[3] = (i) => t(e)(b.value)),
-                  disable: t(x),
+                  onClick: a[3] || (a[3] = (n) => s(v)(E.value)),
+                  disable: s(S),
                   class: "q-ml-sm"
                 }, {
-                  default: c(() => [
-                    V(t(j), { class: "bg-primary" }, {
-                      default: c(() => r[6] || (r[6] = [
-                        _("Pesquisar")
+                  default: p(() => [
+                    O(s(I), { class: "bg-primary" }, {
+                      default: p(() => a[6] || (a[6] = [
+                        Q("Pesquisar")
                       ])),
                       _: 1,
                       __: [6]
@@ -245,107 +338,107 @@ const pe = { class: "text-subtitle2 text-primary" }, ye = { key: 0 }, ve = {
                   ]),
                   _: 1
                 }, 8, ["disable"])),
-                l.hideAddButton ? T("", !0) : (s(), g(t(A), {
+                l.hideAddButton ? _("", !0) : (g(), k(s(V), {
                   key: 2,
                   outline: "",
                   style: { color: "goldenrod" },
                   dense: "",
                   icon: "add",
                   class: "q-ml-sm",
-                  onClick: r[4] || (r[4] = (i) => l.useExternalAdd ? u("add") : t(U)()),
-                  disable: t(x)
+                  onClick: a[4] || (a[4] = (n) => l.useExternalAdd ? C("add") : s(T)()),
+                  disable: s(S)
                 }, {
-                  default: c(() => [
-                    V(t(j), { class: "bg-primary" }, {
-                      default: c(() => [
-                        _("Criar novos " + B(l.title), 1)
+                  default: p(() => [
+                    O(s(I), { class: "bg-primary" }, {
+                      default: p(() => [
+                        Q("Criar novos " + $(l.title), 1)
                       ]),
                       _: 1
                     })
                   ]),
                   _: 1
                 }, 8, ["disable"])),
-                ie(d.$slots, "action-buttons")
+                ge(e.$slots, "action-buttons")
               ]),
-              default: c(() => [
-                ne("span", pe, B(l.title), 1)
+              default: p(() => [
+                ce("span", be, $(l.title), 1)
               ]),
               _: 3
             })
           ]),
           _: 3
         }),
-        V(t(Z), { class: "q-pa-md" }, {
-          default: c(() => [
-            V(t(me), {
-              rows: t(O),
+        O(s(H), { class: "q-pa-md" }, {
+          default: p(() => [
+            O(s(se), {
+              rows: s(q),
               columns: l.columns,
               "row-key": "id",
               flat: "",
               dense: "",
               separator: "horizontal",
-              pagination: h.value,
-              "onUpdate:pagination": r[5] || (r[5] = (i) => h.value = i),
+              pagination: m.value,
+              "onUpdate:pagination": a[5] || (a[5] = (n) => m.value = n),
               "rows-per-page-options": l.rowsPerPageOptions,
-              "pagination-label": (i, a, P) => `${i}-${a} de ${P} registros`,
-              onRequest: C
-            }, de({
-              "body-cell-actions": c(({ row: i }) => [
-                V(t(te), { class: "text-center" }, {
-                  default: c(() => [
-                    t(S)(i) ? (s(), v("div", ye, [
-                      V(t(A), {
+              "pagination-label": (n, i, y) => `${n}-${i} de ${y} registros`,
+              onRequest: t
+            }, ye({
+              "body-cell-actions": p(({ row: n }) => [
+                O(s(X), { class: "text-center" }, {
+                  default: p(() => [
+                    s(A)(n) ? (g(), R("div", ke, [
+                      O(s(V), {
                         dense: "",
                         flat: "",
                         icon: "check",
                         color: "green",
-                        onClick: (a) => t(D)(i)
+                        onClick: (i) => s(D)(n)
                       }, null, 8, ["onClick"]),
-                      V(t(A), {
+                      O(s(V), {
                         dense: "",
                         flat: "",
                         icon: "close",
                         color: "orange",
-                        onClick: (a) => t(R)(i)
+                        onClick: (i) => s(U)(n)
                       }, null, 8, ["onClick"])
-                    ])) : (s(), v("div", ve, [
-                      l.hideToggleStatus ? T("", !0) : (s(), g(t(A), {
+                    ])) : (g(), R("div", Ee, [
+                      l.hideToggleStatus ? _("", !0) : (g(), k(s(V), {
                         key: 0,
                         dense: "",
                         flat: "",
-                        icon: i.lifeCycleStatus === "ACTIVE" ? "toggle_on" : "toggle_off",
-                        color: i.lifeCycleStatus === "ACTIVE" ? "green" : "grey",
-                        onClick: (a) => t(p)(i),
-                        disable: t(x)
+                        icon: n.lifeCycleStatus === "ACTIVE" ? "toggle_on" : "toggle_off",
+                        color: n.lifeCycleStatus === "ACTIVE" ? "green" : "grey",
+                        onClick: (i) => s(L)(n),
+                        disable: s(S)
                       }, null, 8, ["icon", "color", "onClick", "disable"])),
-                      l.hideEdit ? T("", !0) : (s(), g(t(A), {
+                      l.hideEdit ? _("", !0) : (g(), k(s(V), {
                         key: 1,
                         dense: "",
                         flat: "",
                         icon: "edit",
                         color: "primary",
-                        onClick: (a) => l.useExternalEdit ? u("edit", i) : t(Q)(i)
+                        onClick: (i) => l.useExternalEdit ? C("edit", n) : s(F)(n)
                       }, null, 8, ["onClick"])),
-                      l.hideDelete ? T("", !0) : (s(), g(t(A), {
+                      l.hideDelete ? _("", !0) : (g(), k(s(V), {
                         key: 2,
                         dense: "",
                         flat: "",
                         icon: "delete",
                         color: "red",
-                        onClick: (a) => t($)(i)
+                        onClick: (i) => s(j)(n)
                       }, null, 8, ["onClick"])),
-                      (s(!0), v(E, null, Y(N.value(i), (a, P) => (s(), g(t(A), {
-                        key: P,
+                      (g(!0), R(ee, null, te(Z.value(n), (i, y) => (g(), k(s(V), {
+                        key: y,
                         dense: "",
                         flat: "",
-                        icon: a.icon,
-                        color: a.color || "primary",
-                        onClick: (F) => u(a.emit || "extra-action", i)
+                        icon: i.icon,
+                        color: i.color || "primary",
+                        onClick: (w) => C(i.emit || "extra-action", n)
                       }, {
-                        default: c(() => [
-                          V(t(j), { class: "bg-primary" }, {
-                            default: c(() => [
-                              _(B(a.tooltip), 1)
+                        default: p(() => [
+                          O(s(I), { class: "bg-primary" }, {
+                            default: p(() => [
+                              Q($(i.tooltip), 1)
                             ]),
                             _: 2
                           }, 1024)
@@ -359,90 +452,32 @@ const pe = { class: "text-subtitle2 text-primary" }, ye = { key: 0 }, ve = {
               ]),
               _: 2
             }, [
-              Y(t(m), (i) => ({
-                name: `body-cell-${i.name}`,
-                fn: c(({ row: a }) => [
-                  V(t(te), {
-                    style: se(i.style)
+              te(s(z), (n) => ({
+                name: `body-cell-${n.name}`,
+                fn: p(({ row: i }) => [
+                  O(s(X), {
+                    style: pe(n.style),
+                    class: "q-pa-xs"
                   }, {
-                    default: c(() => {
-                      var P, F, M, W, X;
-                      return [
-                        i.field === "lifeCycleStatus" ? (s(), v(E, { key: 0 }, [
-                          t(S)(a) ? (s(), g(t(fe), {
-                            key: 0,
-                            "model-value": a.lifeCycleStatus === "ACTIVE",
-                            "onUpdate:modelValue": (k) => a.lifeCycleStatus = k ? "ACTIVE" : "INACTIVE",
-                            color: "primary",
-                            dense: "",
-                            "keep-color": ""
-                          }, null, 8, ["model-value", "onUpdate:modelValue"])) : (s(), g(t(ee), {
-                            key: 1,
-                            name: a.lifeCycleStatus === "ACTIVE" ? "check_circle" : "cancel",
-                            color: a.lifeCycleStatus === "ACTIVE" ? "green" : "red"
-                          }, null, 8, ["name", "color"]))
-                        ], 64)) : i.field === "programId" ? (s(), v(E, { key: 1 }, [
-                          t(S)(a) ? (s(), g(t(L), {
-                            key: 0,
-                            modelValue: a.programId,
-                            "onUpdate:modelValue": (k) => a.programId = k,
-                            options: l.programOptions,
-                            "option-value": "value",
-                            "option-label": "label",
-                            "emit-value": "",
-                            "map-options": "",
-                            outlined: "",
-                            dense: "",
-                            placeholder: "Selecionar programa"
-                          }, null, 8, ["modelValue", "onUpdate:modelValue", "options"])) : (s(), v(E, { key: 1 }, [
-                            _(B(((P = a.program) == null ? void 0 : P.name) || ((F = a.programActivity) == null ? void 0 : F.program.name) || "—"), 1)
-                          ], 64))
-                        ], 64)) : i.field === "provinceId" ? (s(), v(E, { key: 2 }, [
-                          t(S)(a) ? (s(), g(t(L), {
-                            key: 0,
-                            modelValue: a.provinceId,
-                            "onUpdate:modelValue": [(k) => a.provinceId = k, () => a.districtId = null],
-                            options: l.provinceOptions,
-                            "option-value": "value",
-                            "option-label": "label",
-                            "emit-value": "",
-                            "map-options": "",
-                            outlined: "",
-                            dense: "",
-                            placeholder: "Selecionar província"
-                          }, null, 8, ["modelValue", "onUpdate:modelValue", "options"])) : (s(), v(E, { key: 1 }, [
-                            _(B(((W = (M = a.district) == null ? void 0 : M.province) == null ? void 0 : W.designation) || "—"), 1)
-                          ], 64))
-                        ], 64)) : i.field === "districtId" ? (s(), v(E, { key: 3 }, [
-                          t(S)(a) ? (s(), g(t(L), {
-                            key: 0,
-                            modelValue: a.districtId,
-                            "onUpdate:modelValue": (k) => a.districtId = k,
-                            options: l.districtOptions.filter((k) => k.provinceId === a.provinceId),
-                            "option-value": "value",
-                            "option-label": "label",
-                            "emit-value": "",
-                            "map-options": "",
-                            outlined: "",
-                            dense: "",
-                            placeholder: "Selecionar distrito"
-                          }, null, 8, ["modelValue", "onUpdate:modelValue", "options"])) : (s(), v(E, { key: 1 }, [
-                            _(B(((X = a.district) == null ? void 0 : X.description) || "—"), 1)
-                          ], 64))
-                        ], 64)) : (s(), v(E, { key: 4 }, [
-                          t(S)(a) ? (s(), g(t(w), {
-                            key: 0,
-                            modelValue: a[i.field],
-                            "onUpdate:modelValue": (k) => a[i.field] = k,
-                            dense: "",
-                            outlined: "",
-                            placeholder: i.label
-                          }, null, 8, ["modelValue", "onUpdate:modelValue", "placeholder"])) : (s(), v(E, { key: 1 }, [
-                            _(B(a[i.field]), 1)
-                          ], 64))
-                        ], 64))
-                      ];
-                    }),
+                    default: p(() => [
+                      s(A)(i) && W(n, i) ? (g(), R("div", Ce, [
+                        n.editType === "select" ? (g(), k(s(le), G({
+                          key: 0,
+                          modelValue: i[n.editValueField || n.field],
+                          "onUpdate:modelValue": (y) => i[n.editValueField || n.field] = y
+                        }, u(n, i), { class: "full-width" }), null, 16, ["modelValue", "onUpdate:modelValue"])) : n.editType === "toggle" ? (g(), k(s(de), G({
+                          key: 1,
+                          modelValue: i[n.editValueField || n.field],
+                          "onUpdate:modelValue": (y) => i[n.editValueField || n.field] = y
+                        }, u(n, i)), null, 16, ["modelValue", "onUpdate:modelValue"])) : (g(), k(s(J), G({
+                          key: 2,
+                          modelValue: i[n.editValueField || n.field],
+                          "onUpdate:modelValue": (y) => i[n.editValueField || n.field] = y
+                        }, u(n, i), { class: "full-width" }), null, 16, ["modelValue", "onUpdate:modelValue"]))
+                      ])) : (g(), R(ee, { key: 1 }, [
+                        Q($(typeof n.field == "function" ? n.field(i) : i[n.field] ?? "—"), 1)
+                      ], 64))
+                    ]),
                     _: 2
                   }, 1032, ["style"])
                 ])
@@ -455,12 +490,26 @@ const pe = { class: "text-subtitle2 text-primary" }, ye = { key: 0 }, ve = {
       _: 3
     }));
   }
-}, Ce = {
-  install(o) {
-    o.component("EditableTable", be);
+}, Ae = {
+  install(d) {
+    d.use(oe, {
+      components: {
+        QCard: ne,
+        QCardSection: H,
+        QBanner: ae,
+        QInput: J,
+        QIcon: ie,
+        QBtn: V,
+        QTable: se,
+        QTd: X,
+        QSelect: le,
+        QToggle: de,
+        QTooltip: I
+      }
+    }), d.component("EditableTable", ve);
   }
 };
 export {
-  be as EditableTable,
-  Ce as default
+  ve as EditableTable,
+  Ae as default
 };
